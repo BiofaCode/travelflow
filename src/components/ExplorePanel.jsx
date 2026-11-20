@@ -72,7 +72,7 @@ export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvo
                 aria-pressed={estActif}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   estActif
-                    ? "border-rose-500 bg-rose-500 text-white shadow-md shadow-rose-500/25"
+                    ? "border-rose-600 bg-rose-600 text-white"
                     : "border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-600 hover:text-slate-100"
                 }`}
               >
@@ -91,7 +91,7 @@ export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvo
             return (
               <li
                 key={lieu.id}
-                className="group card overflow-hidden flex flex-col transition duration-300 hover:-translate-y-1 hover:border-rose-500/50 hover:shadow-rose-500/10"
+                className="group card overflow-hidden flex flex-col transition hover:border-slate-600"
                 onMouseEnter={() => onSurvol?.(lieu)}
                 onMouseLeave={() => onSurvol?.(null)}
               >
@@ -105,7 +105,7 @@ export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvo
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="h-full flex items-center justify-center bg-gradient-to-br from-rose-500/30 via-violet-500/20 to-slate-900">
+                    <div className="h-full flex items-center justify-center bg-slate-800">
                       <MapPin className="text-rose-300/80" size={32} />
                     </div>
                   )}
@@ -133,13 +133,14 @@ export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvo
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-rose-400 transition"
                     >
-                      Wikipédia
+                      {/* les loisirs viennent de Wikidata (id "wd-..."), le reste de Wikipédia */}
+                      {lieu.id.startsWith("wd-") ? "Wikidata" : "Wikipédia"}
                       <ExternalLink size={12} />
                     </a>
                     <button
                       type="button"
                       onClick={() => onAjouter(lieu)}
-                      className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-rose-500/25 transition hover:bg-rose-600"
+                      className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700"
                     >
                       <Plus size={14} />
                       Ajouter
@@ -160,15 +161,15 @@ export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvo
         <h2 className="text-lg font-extrabold text-slate-50">
           {motCle ? (
             <>
-              Résultats pour <span className="text-gradient">« {motCle} »</span>
+              Résultats pour « {motCle} »
             </>
           ) : (
             <>
-              Lieux <span className="text-gradient">populaires</span> autour
+              Lieux populaires autour
             </>
           )}
         </h2>
-        <span className="pill shrink-0">Wikipédia</span>
+        <span className="pill shrink-0">Wikipédia + Wikidata</span>
       </div>
 
       {/* barre de recherche, seulement si le parent sait gérer la recherche */}

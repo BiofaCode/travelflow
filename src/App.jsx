@@ -62,7 +62,10 @@ export default function App() {
     <div className="min-h-screen flex flex-col text-slate-100 overflow-x-clip">
       <Navbar />
 
-      <main className={pageVoyage ? "flex-1 w-full" : "flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6"}>
+      {/* min-h-screen : le pied de page commence toujours sous l'écran. Sinon,
+          pendant le chargement (page vide), il s'affiche au milieu puis saute
+          en bas quand le contenu arrive (Lighthouse : "layout shift" de 0,28) */}
+      <main className={pageVoyage ? "flex-1 min-h-screen w-full" : "flex-1 min-h-screen w-full max-w-7xl mx-auto px-4 sm:px-6 py-6"}>
         <Suspense fallback={<Spinner />}>
           <Routes>
             <Route path="/" element={<Accueil />} />

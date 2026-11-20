@@ -36,10 +36,18 @@ export async function avecCache(cle, charger, persistant = false) {
     }
   }
 
+  // on garde la promesse tout de suite, pas seulement la réponse : si deux
+  // composants demandent la même chose en même temps (ex : la photo de Rome
+  // dans le bandeau ET dans la carte du voyage), le 2e attend la même requête
+  // au lieu d'en lancer une 2e
+  const promesse = charger().then((resultat) => {
+    if (persistant) ecrireStockage(cle, resultat);
+    return resultat;
+  });
+  memoire.set(cle, promesse);
+
   // on ne garde que les réponses réussies : si charger() plante (réseau, requête
-  // annulée...), l'erreur remonte et on réessaiera la prochaine fois
-  const resultat = await charger();
-  memoire.set(cle, resultat);
-  if (persistant) ecrireStockage(cle, resultat);
-  return resultat;
+  // annulée...), on l'oublie et on réessaiera la prochaine fois
+  promesse.catch(() => memoire.delete(cle));
+  return promesse;
 }

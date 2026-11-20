@@ -7,14 +7,14 @@ import { compteARebours, formatDate } from "../lib/dates";
 // grand bandeau en haut du dashboard : le prochain voyage (ou celui en cours)
 // avec la photo de la destination, pour l'ouvrir en un clic
 export default function ProchainVoyage({ trip }) {
-  const { url } = usePhotoDestination(trip.destination);
+  const { url, srcSet } = usePhotoDestination(trip.destination, 1280);
 
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className="group relative block h-60 overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-fuchsia-500 to-violet-600 shadow-xl shadow-black/20 sm:h-72"
+      className="group relative block h-60 overflow-hidden rounded-3xl bg-slate-800 shadow-xl shadow-black/20 sm:h-72"
     >
-      {url && <ImageFondu key={url} src={url} className="transition-transform duration-700 group-hover:scale-105" />}
+      {url && <ImageFondu key={url} src={url} srcSet={srcSet} className="transition-transform duration-700 group-hover:scale-105" />}
       {/* voile sombre à gauche et en bas : le texte reste lisible */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-gradient-to-r sm:from-black/75 sm:via-black/30" />
 

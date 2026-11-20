@@ -41,7 +41,7 @@ export default function BudgetPanel({ trip, steps, jours }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <ChiffreCle icone={Wallet} titre="Budget" valeur={formatCHF(budget)} couleur="text-slate-100" fond="bg-violet-500/15" />
+        <ChiffreCle icone={Wallet} titre="Budget" valeur={formatCHF(budget)} couleur="text-slate-100" fond="bg-slate-800" />
         <ChiffreCle icone={Receipt} titre="Dépensé" valeur={formatCHF(depense)} couleur="text-slate-100" fond="bg-rose-500/15" />
         <ChiffreCle
           icone={PiggyBank}
@@ -73,7 +73,7 @@ export default function BudgetPanel({ trip, steps, jours }) {
               </span>
               <div className="h-3 rounded-full bg-slate-800/80 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-rose-500 to-violet-500 transition-all duration-500"
+                  className="h-full rounded-full bg-rose-500 transition-all duration-500"
                   style={{ width: max > 0 ? `${(total / max) * 100}%` : "0%" }}
                 />
               </div>

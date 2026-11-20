@@ -1,5 +1,9 @@
 import { avecCache } from "./cache";
 
+// Wikipédia demande aux applis de se présenter (sinon on peut être bloqué plus vite)
+// "Api-User-Agent" et pas "User-Agent" : un navigateur n'a pas le droit de changer celui-là
+export const ENTETES = { headers: { "Api-User-Agent": "TravelFlow (projet scolaire)" } };
+
 // lieux intéressants autour d'un point, via la recherche de Wikipédia
 // gratuite, sans clé, et origin=* autorise l'appel direct depuis le navigateur (CORS)
 // (Overpass, prévu au départ, était trop souvent saturé / en timeout)
@@ -39,7 +43,7 @@ function categorieDe(texte) {
 
 // la description est plus fiable que le titre ("Toranomon Hills" = un gratte-ciel)
 // donc on regarde d'abord elle, et le titre seulement si elle ne donne rien
-function trouverCategorie(titre, description) {
+export function trouverCategorie(titre, description) {
   const parDescription = categorieDe(description);
   return parDescription !== "autre" ? parDescription : categorieDe(titre);
 }
@@ -50,7 +54,7 @@ function trouverCategorie(titre, description) {
 // collage/montage : Rome a un montage de 6 petites photos, moche en grand
 const PAS_UNE_PHOTO = /flag|drapeau|bandeira|bandera|blason|coat.of.arms|wappen|map|carte|locator|location|orthographic|logo|seal|collage|montage/i;
 
-function estUnePhoto(nom = "") {
+export function estUnePhoto(nom = "") {
   return /\.jpe?g$/i.test(nom) && !PAS_UNE_PHOTO.test(nom);
 }
 
@@ -72,7 +76,7 @@ async function chercherDansWikipedia(langue, lat, lon, motCle) {
     origin: "*",
   });
 
-  const response = await fetch(`https://${langue}.wikipedia.org/w/api.php?${params}`);
+  const response = await fetch(`https://${langue}.wikipedia.org/w/api.php?${params}`, ENTETES);
   const data = await response.json();
   const { lieu, exclure } = FILTRES[langue];
 
@@ -118,7 +122,7 @@ async function imagePrincipale(langue, titre) {
     format: "json",
     origin: "*",
   });
-  const response = await fetch(`https://${langue}.wikipedia.org/w/api.php?${params}`);
+  const response = await fetch(`https://${langue}.wikipedia.org/w/api.php?${params}`, ENTETES);
   if (!response.ok) throw new Error("Wikipédia indisponible");
   const data = await response.json();
   const page = Object.values(data.query?.pages ?? {})[0] ?? {};
@@ -127,6 +131,15 @@ async function imagePrincipale(langue, titre) {
     image: estUnePhoto(page.pageimage) ? page.thumbnail?.source ?? null : null,
     titreAnglais: page.langlinks?.[0]?.["*"] ?? null,
   };
+}
+
+// l'adresse d'une miniature Wikimedia contient sa largeur : ".../1600px-Rome.jpg"
+// on la change pour demander juste la taille qu'il faut (une tuile de 200 px
+// n'a pas besoin d'une photo de 1920 px qui pèse 800 kB)
+// Wikimedia n'a que des tailles "standard" (sinon il arrondit au-dessus),
+// donc on prend 500, 960 ou 1280
+export function photoEnTaille(url, largeur) {
+  return url.replace(/\/\d+px-/, `/${largeur}px-`);
 }
 
 // "Lisbonne, Portugal" -> photo de Lisbonne (ou null). Gardé dans le localStorage
@@ -146,6 +159,21 @@ export function photoDestination(destination) {
     true
   );
 }
+
+// recherches par catégorie, en plus de la recherche générale
+// intitle: = le mot doit être dans le titre de la page ("Musée du Vatican")
+// sinon les musées se font "manger" par les églises et les places dans les 50 résultats
+// (un seul mot par recherche, le "ou" ne marche pas avec intitle:)
+const RECHERCHES_EN_PLUS = [
+  ["en", "intitle:museum"],   // un seul musée suffit, l'anglais en trouve plus
+  ["fr", "intitle:parc"],
+  ["en", "intitle:park"],
+  ["fr", "intitle:jardin"],
+  ["fr", "intitle:théâtre"],
+  ["en", "intitle:stadium"],
+  ["en", "intitle:zoo"],
+  ["fr", "intitle:palais"],   // monuments
+];
 
 // même centre + même mot-clé = mêmes lieux : en changeant d'onglet (Planning <-> Explorer)
 // ou en revenant sur le voyage, on ne redemande pas tout à Wikipédia
@@ -170,6 +198,27 @@ async function chercherLieuxFrEn(lat, lon, mot) {
   }
 
   // le français en priorité, l'anglais seulement pour ce qui manque
-  const complement = lieuxEn.filter((l) => !lieuxFr.some((f) => memeEndroit(f, l)));
-  return [...lieuxFr, ...complement].slice(0, 30);
+  const lieux = [...lieuxFr];
+  ajouterSansDoublon(lieux, lieuxEn);
+
+  // sans mot-clé (lieux populaires) : on complète avec les recherches par catégorie
+  if (!mot) {
+    const enPlus = await Promise.allSettled(
+      RECHERCHES_EN_PLUS.map(([langue, recherche]) => chercherDansWikipedia(langue, lat, lon, recherche))
+    );
+    for (const resultat of enPlus) {
+      // 8 max par recherche : sinon une catégorie (les musées à Rome) prend toute la place
+      if (resultat.status === "fulfilled") ajouterSansDoublon(lieux, resultat.value.slice(0, 8));
+    }
+  }
+
+  return lieux.slice(0, 80);
 }
+
+// ajoute les lieux qui ne sont pas déjà dans la liste (même endroit à ~150 m près)
+export function ajouterSansDoublon(liste, nouveaux) {
+  for (const lieu of nouveaux) {
+    if (!liste.some((deja) => memeEndroit(deja, lieu))) liste.push(lieu);
+  }
+}
+

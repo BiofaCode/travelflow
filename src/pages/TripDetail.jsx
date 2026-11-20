@@ -491,7 +491,7 @@ export default function TripDetail() {
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                     rebours === "Terminé"
                       ? "bg-slate-800 text-slate-400"
-                      : "bg-gradient-to-r from-rose-500/20 to-violet-500/20 text-rose-300"
+                      : "bg-rose-500/15 text-rose-300"
                   }`}
                 >
                   <Hourglass size={14} /> {rebours}
@@ -585,7 +585,7 @@ export default function TripDetail() {
                             {nbEtapes > 0 && (
                               <span
                                 className={`rounded-full px-1.5 text-xs ${
-                                  estActif ? "bg-rose-500 text-white" : "bg-slate-800 text-slate-300"
+                                  estActif ? "bg-rose-600 text-white" : "bg-slate-800 text-slate-300"
                                 }`}
                               >
                                 {nbEtapes}

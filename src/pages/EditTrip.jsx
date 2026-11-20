@@ -74,12 +74,12 @@ export default function EditTrip() {
         <div className="relative px-5 pb-5 sm:px-8 sm:pb-8">
           {/* seule l'icône passe sur la photo : le titre en dessous reste lisible
               même quand la photo est claire */}
-          <span className="-mt-7 grid place-items-center w-14 h-14 rounded-2xl border-4 border-slate-900 bg-gradient-to-br from-rose-500 to-violet-500 text-white shadow-lg shadow-rose-500/30">
+          <span className="-mt-7 grid place-items-center w-14 h-14 rounded-2xl border-4 border-slate-900 bg-rose-600 text-white">
             <PencilLine size={22} />
           </span>
           <div className="mt-3 mb-6">
             <h1 className="section-title">
-              Modifier le <span className="text-gradient">voyage</span>
+              Modifier le voyage
             </h1>
             <p className="text-sm text-slate-400">Change les infos principales, tes étapes restent intactes.</p>
           </div>

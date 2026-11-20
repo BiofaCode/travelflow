@@ -100,3 +100,27 @@ Captures avant/après dans `docs/captures/`. Le détail de chaque étape et
 des pièges est dans le journal de la refonte :
 Design et thème et
 Problèmes rencontrés.
+
+## 06.11 - Optimisation, plus de lieux, redesign
+
+- Mesuré chaque page (requêtes, poids des images, Lighthouse en mode
+  mobile).
+  - Les photos pesaient 550-800 kB chacune (Wikimedia arrondit à 1920 px).
+    Maintenant chaque endroit demande sa taille (500, 960 ou 1280) et les
+    grandes photos ont un `srcSet`. Nouveau voyage : 3,8 Mo → 345 kB.
+  - La photo de Rome partait 2 fois sur le dashboard : le cache garde
+    maintenant la promesse en cours.
+  - Pied de page qui sautait au chargement (CLS 0,28) : `min-h-screen`
+    sur le `<main>`.
+  - Contrastes, ordre des titres, `robots.txt`.
+- Explorer : j'ai ajouté moi-même des recherches par catégorie
+  (`intitle:musée`...), 8 résultats max chacune. Puis Wikidata (SPARQL)
+  pour les loisirs : à Rome, Loisirs passe de 2 à 23.
+- Appris : Wikipédia bloque si on fait trop de requêtes d'un coup
+  (`Api-User-Agent` + cache), et Wikidata est très lent (on n'attend pas
+  après lui).
+- Redesign plus sobre : enlevé les effets en trop (dégradé rose-violet,
+  mots en dégradé, lueurs, landing page avec 6 cartes à icônes, phrases de
+  pub). Une seule couleur, un accueil plus simple, des textes directs.
+
+Wiki : Design et thème (étape 5), APIs externes, Problèmes rencontrés

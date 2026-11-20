@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
-import { chercherLieux } from "../lib/wikipedia";
+import { useEffect, useMemo, useState } from "react";
+import { ajouterSansDoublon, chercherLieux } from "../lib/wikipedia";
+import { chercherLoisirs } from "../lib/wikidata";
 
 // lieux Wikipédia autour du centre, chargés seulement quand l'onglet est ouvert
 // motCle (optionnel) : recherche précise ("musée", "voiture"...) au lieu des lieux populaires
+// sans mot-clé, on ajoute aussi les loisirs de Wikidata (zoos, stades...). Ils
+// arrivent plus tard (serveur lent) : on n'attend pas après eux pour afficher le reste
 export function useLieux(centre, actif, motCle = "") {
   const [etat, setEtat] = useState({ cle: "", lieux: [], error: "" });
+  const [loisirs, setLoisirs] = useState({ cle: "", lieux: [] });
 
   const lat = centre?.[0];
   const lon = centre?.[1];
@@ -31,9 +35,41 @@ export function useLieux(centre, actif, motCle = "") {
     };
   }, [doitCharger, cle, lat, lon, mot, etat.cle]);
 
+  // les loisirs (Wikidata), seulement pour les lieux populaires
+  const cleLoisirs = centre ? `${lat},${lon}` : "";
+  useEffect(() => {
+    if (!doitCharger || mot || loisirs.cle === cleLoisirs) return;
+
+    let annule = false;
+    chercherLoisirs(lat, lon)
+      .then((lieux) => {
+        if (!annule) setLoisirs({ cle: cleLoisirs, lieux });
+      })
+      .catch(() => {
+        // Wikidata en panne ou trop lent : pas grave, on a déjà les lieux Wikipédia
+        if (!annule) setLoisirs({ cle: cleLoisirs, lieux: [] });
+      });
+
+    return () => {
+      annule = true;
+    };
+  }, [doitCharger, mot, cleLoisirs, lat, lon, loisirs.cle]);
+
   const aJour = etat.cle === cle;
+  const loisirsAJour = !mot && loisirs.cle === cleLoisirs;
+  // useMemo : on garde le même tableau tant que rien ne change. Sinon il serait
+  // recréé à chaque rendu, et le useCallback de StepForm (qui dépend de ces
+  // lieux) relancerait la recherche en boucle
+  const lieux = useMemo(() => {
+    if (!aJour) return [];
+    const tous = [...etat.lieux];
+    // les loisirs à la fin, sans ceux que Wikipédia a déjà trouvés
+    if (loisirsAJour) ajouterSansDoublon(tous, loisirs.lieux);
+    return tous;
+  }, [aJour, etat.lieux, loisirsAJour, loisirs.lieux]);
+
   return {
-    lieux: aJour ? etat.lieux : [],
+    lieux,
     loading: doitCharger && !aJour,
     error: aJour ? etat.error : "",
   };

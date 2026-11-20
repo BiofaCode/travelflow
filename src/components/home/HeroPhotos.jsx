@@ -3,11 +3,11 @@ import ImageFondu from "../ImageFondu";
 import { usePhotoDestination } from "../../hooks/usePhotoDestination";
 
 // une photo de destination (Wikipédia) avec son nom en bas
-// sans photo (pas de réseau...) : le dégradé reste, ça ne casse rien
-function Photo({ destination, nom, className, degrade }) {
-  const { url } = usePhotoDestination(destination);
+// sans photo (pas de réseau...) : il reste un fond gris, ça ne casse rien
+function Photo({ destination, nom, className, largeur = 500 }) {
+  const { url } = usePhotoDestination(destination, largeur);
   return (
-    <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${degrade} shadow-xl shadow-black/30 ${className}`}>
+    <div className={`relative overflow-hidden rounded-3xl bg-slate-800 ${className}`}>
       {url && <ImageFondu key={url} src={url} />}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
       <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-black">
@@ -23,9 +23,9 @@ function Photo({ destination, nom, className, degrade }) {
 export default function HeroPhotos() {
   return (
     <div className="relative mx-auto grid h-[320px] w-full max-w-lg grid-cols-5 grid-rows-2 gap-3 sm:h-[400px]" aria-hidden="true">
-      <Photo destination="Tokyo, Japon" nom="Tokyo" className="col-span-3 row-span-2" degrade="from-rose-500 to-violet-600" />
-      <Photo destination="Rome, Italie" nom="Rome" className="col-span-2" degrade="from-amber-400 to-rose-500" />
-      <Photo destination="Lisbonne, Portugal" nom="Lisbonne" className="col-span-2" degrade="from-sky-500 to-violet-600" />
+      <Photo destination="Tokyo, Japon" nom="Tokyo" largeur={960} className="col-span-3 row-span-2" />
+      <Photo destination="Rome, Italie" nom="Rome" className="col-span-2" />
+      <Photo destination="Lisbonne, Portugal" nom="Lisbonne" className="col-span-2" />
 
       {/* petite carte "étape" posée par-dessus (au milieu à gauche, pour ne pas
           cacher le nom "Tokyo" en bas), avec l'épingle de l'app */}

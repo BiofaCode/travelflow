@@ -10,10 +10,10 @@ export default function BudgetBar({ depense, budget, compact = false }) {
   const largeur = Math.min(ratio, 100);
   const depasse = depenseNum > budgetNum;
 
-  // dégradé rose -> violet par défaut, ambre si on approche, rouge si dépassé
-  let couleur = "bg-gradient-to-r from-rose-500 to-violet-500 shadow-[0_0_12px] shadow-rose-500/40";
-  if (depasse) couleur = "bg-red-500 shadow-[0_0_12px] shadow-red-500/40";
-  else if (ratio > 80) couleur = "bg-gradient-to-r from-amber-400 to-orange-500";
+  // rose par défaut, ambre si on approche, rouge si dépassé
+  let couleur = "bg-rose-500";
+  if (depasse) couleur = "bg-red-500";
+  else if (ratio > 80) couleur = "bg-amber-500";
 
   const barre = (
     <div className={`w-full bg-slate-800/80 rounded-full overflow-hidden ${compact ? "h-1.5" : "h-2.5"}`}>

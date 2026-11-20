@@ -6,17 +6,6 @@ import { usePhotoDestination } from "../hooks/usePhotoDestination";
 import { formatDate, nombreDeJours, aujourdhui } from "../lib/dates";
 import { formatCHF } from "../lib/format";
 
-// si on n'a pas de photo : une couleur par voyage, choisie avec l'id
-// pour qu'elle reste toujours la même
-const DEGRADES = [
-  "from-rose-500 via-pink-500 to-orange-400",
-  "from-violet-600 via-fuchsia-500 to-rose-500",
-  "from-sky-500 via-indigo-500 to-violet-600",
-  "from-emerald-500 via-teal-500 to-cyan-500",
-  "from-amber-400 via-orange-500 to-rose-500",
-  "from-blue-600 via-indigo-500 to-fuchsia-500",
-];
-
 function badgeStatut(trip) {
   const today = aujourdhui();
   if (trip.date_fin < today) {
@@ -39,17 +28,17 @@ export default function TripCard({ trip }) {
   const depense = steps.reduce((total, s) => total + (Number(s.cout) || 0), 0);
   const nbJours = nombreDeJours(trip.date_debut, trip.date_fin);
   const nbVoyageurs = trip.voyageurs || 1;
-  const degrade = DEGRADES[Number(trip.id) % DEGRADES.length] || DEGRADES[0];
   const badge = badgeStatut(trip);
   const termine = trip.date_fin < aujourdhui();
-  const { url } = usePhotoDestination(trip.destination);
+  const { url } = usePhotoDestination(trip.destination, 500);
 
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className="group card block overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-rose-500/40 hover:shadow-2xl hover:shadow-rose-500/10"
+      className="group card block overflow-hidden transition duration-300 hover:border-slate-600"
     >
-      <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${degrade}`}>
+      {/* fond gris en attendant la photo (ou s'il n'y en a pas) */}
+      <div className="relative h-44 overflow-hidden bg-slate-800">
         {url && (
           <ImageFondu
             key={url}

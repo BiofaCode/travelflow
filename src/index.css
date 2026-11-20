@@ -9,15 +9,15 @@
      sinon leurs icônes/texte deviennent illisibles */
   color-scheme: dark;
   --fond-page: #0b1020;
-  --lueur-rose: rgb(244 63 94 / 0.12);
-  --lueur-violet: rgb(139 92 246 / 0.12);
+
+  /* le slate-500 de Tailwind (#62748e) est un peu trop sombre pour du texte sur
+     nos cartes foncées (contraste 3,7 alors qu'il faut 4,5, d'après Lighthouse) */
+  --color-slate-500: #74869f;
 }
 
 :root.light {
   color-scheme: light;
   --fond-page: #f4f6fb;
-  --lueur-rose: rgb(244 63 94 / 0.08);
-  --lueur-violet: rgb(139 92 246 / 0.08);
 
   --color-slate-950: #f4f6fb; /* fond de page / inputs */
   --color-slate-900: #ffffff; /* cartes */
@@ -38,22 +38,13 @@
   --color-red-300: #dc2626;
   --color-red-400: #dc2626;
   --color-emerald-400: #059669;
-  --color-violet-300: #7c3aed;
-
-  /* bloc violet de l'accueil (from-violet-950) : version pastel en clair */
-  --color-violet-950: #ede9fe;
-  --color-violet-900: #ddd6fe;
 }
 
 body {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  /* fond uni + deux lueurs discrètes rose/violet en haut de page */
+  /* fond uni (avant : deux lueurs rose/violet en haut de page, enlevées
+     au redesign pour un style plus sobre) */
   background-color: var(--fond-page);
-  background-image:
-    radial-gradient(60rem 30rem at 15% -10%, var(--lueur-rose), transparent 60%),
-    radial-gradient(50rem 28rem at 90% -5%, var(--lueur-violet), transparent 60%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
   /* petite transition au changement de thème (coupée par prefers-reduced-motion plus bas) */
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -99,9 +90,9 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-rose-500 text-white font-semibold
-      rounded-full px-5 py-2.5 text-sm transition shadow-lg shadow-rose-500/25
-      hover:bg-rose-600 hover:shadow-rose-500/40
+    @apply inline-flex items-center justify-center gap-2 bg-rose-600 text-white font-semibold
+      rounded-full px-5 py-2.5 text-sm transition
+      hover:bg-rose-700
       disabled:opacity-50 disabled:cursor-not-allowed
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950;
   }
@@ -110,11 +101,6 @@ body {
     @apply inline-flex items-center justify-center gap-2 bg-slate-800/80 border border-slate-700 text-slate-200 font-semibold
       rounded-full px-5 py-2.5 text-sm transition hover:bg-slate-700 hover:border-slate-600
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500;
-  }
-
-  /* texte en dégradé (pour un mot dans un titre par ex.) */
-  .text-gradient {
-    @apply bg-gradient-to-r from-rose-500 to-violet-500 bg-clip-text text-transparent;
   }
 
   /* petit badge arrondi */

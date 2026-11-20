@@ -33,7 +33,7 @@ export default function StepItem({ step, numero, onDelete, onEdit, enEdition = f
           }`}
         >
           <div className="flex min-w-0 flex-1 flex-col">
-            <h4 className="font-semibold text-slate-100 break-words leading-snug">{step.titre}</h4>
+            <h3 className="font-semibold text-slate-100 break-words leading-snug">{step.titre}</h3>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
               {heure && (

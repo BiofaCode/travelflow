@@ -13,13 +13,13 @@ const POPULAIRES = ["Rome", "Tokyo", "Lisbonne", "New York", "Barcelone", "Munic
 // une destination populaire en tuile avec sa photo (comme les idées de Wanderlog)
 // cliquer dessus remplit la destination dans la barre
 function TuileDestination({ ville, choisie, onClick }) {
-  const { url } = usePhotoDestination(ville);
+  const { url } = usePhotoDestination(ville, 500);
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={choisie}
-      className={`group relative h-28 overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500 to-violet-600 text-left transition sm:h-32 ${
+      className={`group relative h-28 overflow-hidden rounded-2xl bg-slate-800 text-left transition sm:h-32 ${
         choisie ? "ring-2 ring-rose-500 ring-offset-2 ring-offset-[var(--fond-page)]" : "hover:-translate-y-0.5"
       }`}
     >
@@ -104,7 +104,7 @@ export default function NewTrip() {
       </Link>
 
       <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-50 leading-tight">
-        Où <span className="text-gradient">pars-tu</span> ?
+        Où pars-tu ?
       </h1>
       <p className="mt-3 text-base sm:text-lg text-slate-400 max-w-xl">
         Choisis ta destination, tes dates et le nombre de voyageurs. Les étapes s'ajoutent

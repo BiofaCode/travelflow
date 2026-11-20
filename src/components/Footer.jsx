@@ -8,7 +8,7 @@ export default function Footer() {
         <div>
           <Logo taille="sm" />
           <p className="text-sm text-slate-500 mt-2 max-w-xs">
-            Prépare tes voyages étape par étape, sans te prendre la tête.
+            Planificateur de voyages : étapes, carte et budget.
           </p>
         </div>
 
@@ -24,7 +24,7 @@ export default function Footer() {
           </Link>
         </nav>
 
-        <p className="text-xs text-slate-600">Projet scolaire – 2026</p>
+        <p className="text-xs text-slate-500">Projet scolaire – 2026</p>
       </div>
     </footer>
   );

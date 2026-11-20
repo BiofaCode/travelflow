@@ -93,7 +93,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100">Mes voyages</h1>
           <p className="text-slate-400 mt-1">
-            Salut {prenom} ! Prêt pour la prochaine aventure ?
+            Salut {prenom} !
           </p>
         </div>
         <Link to="/trips/new" className="btn-primary self-start sm:self-auto">

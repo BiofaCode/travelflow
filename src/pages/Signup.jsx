@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Compass, MailCheck } from "lucide-react";
+import { MailCheck } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../hooks/useAuth";
 import AuthVisuel from "../components/AuthVisuel";
@@ -41,15 +41,12 @@ export default function Signup() {
     <div className="min-h-[70vh] flex items-center justify-center">
       {/* split sur grand écran : visuel à gauche, formulaire à droite */}
       <div className="card w-full max-w-md lg:max-w-5xl overflow-hidden grid lg:grid-cols-2">
-        <AuthVisuel titre="Planifie ton prochain grand départ." texte="Crée tes voyages, organise chaque jour et garde un œil sur ton budget." destination="Lisbonne" />
+        <AuthVisuel titre="Un voyage, une page." texte="Tu ajoutes tes étapes jour par jour, elles se placent toutes seules sur la carte." destination="Lisbonne" />
 
         <div className="p-6 sm:p-10 lg:py-14">
           <div className="text-center lg:text-left mb-8">
-            <span className="inline-grid place-items-center w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-violet-500 text-white shadow-lg shadow-rose-500/30">
-              <Compass size={26} />
-            </span>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-50 mt-4">Créer un compte</h1>
-            <p className="text-slate-400 text-sm mt-1">Et commence à planifier ton prochain voyage.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-50">Créer un compte</h1>
+            <p className="text-slate-400 text-sm mt-1">Une adresse e-mail et un mot de passe, c'est tout.</p>
           </div>
 
           {error && (
