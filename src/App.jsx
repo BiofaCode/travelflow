@@ -48,6 +48,8 @@ function PageIntrouvable() {
   );
 }
 
+// le composant principal : il est affiché par main.jsx et contient toute l'appli
+// (Navbar en haut, la page qui correspond à l'URL au milieu, Footer en bas)
 export default function App() {
   // la page d'un voyage prend toute la largeur (carte collée au bord droit,
   // comme Wanderlog) : pas de max-w ni de padding pour elle
@@ -66,7 +68,11 @@ export default function App() {
           pendant le chargement (page vide), il s'affiche au milieu puis saute
           en bas quand le contenu arrive (Lighthouse : "layout shift" de 0,28) */}
       <main className={pageVoyage ? "flex-1 min-h-screen w-full" : "flex-1 min-h-screen w-full max-w-7xl mx-auto px-4 sm:px-6 py-6"}>
+        {/* Suspense : affiche le Spinner le temps de télécharger une page "lazy" */}
         <Suspense fallback={<Spinner />}>
+          {/* Routes regarde l'URL et n'affiche que la 1re Route qui correspond.
+              ":id" = partie variable de l'URL (/trips/42 -> id = "42"), lue avec useParams().
+              "*" = n'importe quelle autre URL -> page introuvable */}
           <Routes>
             <Route path="/" element={<Accueil />} />
             <Route path="/trips/new" element={<RequireAuth><NewTrip /></RequireAuth>} />

@@ -43,6 +43,8 @@ export default function Dashboard() {
   const [recherche, setRecherche] = useState("");
   const [tri, setTri] = useState("date");
 
+  // useEffect = du code lancé APRÈS l'affichage du composant (ici : aller chercher
+  // les voyages dans Supabase). Le [] à la fin = une seule fois, à l'arrivée sur la page.
   useEffect(() => {
     async function fetchTrips() {
       // la RLS filtre déjà sur user_id côté Supabase.
@@ -179,6 +181,8 @@ export default function Dashboard() {
             <section>
               <h2 className="text-lg font-bold text-slate-100 mb-4">À venir et en cours</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {/* .map : une TripCard par voyage du tableau. key = identifiant unique,
+                    React s'en sert pour savoir quelle carte a changé */}
                 {aVenir.map((trip) => (
                   <TripCard key={trip.id} trip={trip} />
                 ))}

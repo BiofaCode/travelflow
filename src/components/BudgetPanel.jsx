@@ -20,6 +20,8 @@ function ChiffreCle({ icone: Icone, titre, valeur, couleur, fond }) {
 
 export default function BudgetPanel({ trip, steps, jours }) {
   const budget = Number(trip.budget_total) || 0;
+  // reduce = additionner tout un tableau : on part de 0 et on ajoute le coût de
+  // chaque étape (|| 0 : une étape sans coût compte pour 0)
   const depense = steps.reduce((somme, s) => somme + (Number(s.cout) || 0), 0);
   const restant = budget - depense;
   const nbVoyageurs = Number(trip.voyageurs) || 1;

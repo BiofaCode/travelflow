@@ -36,27 +36,32 @@ export default function DashboardMap({ trips }) {
   const positions = useMemo(() => points.map((p) => p.pos), [points]);
 
   return (
-    <div className="card overflow-hidden h-[260px] sm:h-[320px] ring-1 ring-rose-500/10">
-      <MapContainer center={positions[0]} zoom={4} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
-        <FondCarte />
-        {points.map((p) => (
-          <CircleMarker
-            key={p.key}
-            center={p.pos}
-            radius={7}
-            pathOptions={{ color: "#fda4af", fillColor: "#f43f5e", fillOpacity: 0.85, weight: 2 }}
-          >
-            <Popup>
-              <strong>{p.trip.titre}</strong>
-              <br />
-              <Link to={`/trips/${p.trip.id}`} className="text-rose-400">
-                Voir le voyage
-              </Link>
-            </Popup>
-          </CircleMarker>
-        ))}
-        <AjusterVue points={positions} />
-      </MapContainer>
+    <div>
+      <div className="card overflow-hidden h-[260px] sm:h-[320px] ring-1 ring-rose-500/10">
+        <MapContainer center={positions[0]} zoom={4} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
+          <FondCarte />
+          {points.map((p) => (
+            <CircleMarker
+              key={p.key}
+              center={p.pos}
+              radius={7}
+              pathOptions={{ color: "#fda4af", fillColor: "#f43f5e", fillOpacity: 0.85, weight: 2 }}
+            >
+              <Popup>
+                <strong>{p.trip.titre}</strong>
+                <br />
+                <Link to={`/trips/${p.trip.id}`} className="text-rose-400">
+                  Voir le voyage
+                </Link>
+              </Popup>
+            </CircleMarker>
+          ))}
+          <AjusterVue points={positions} />
+        </MapContainer>
+      </div>
+      {/* sans cette phrase on croit qu'un voyage manque : un voyage sans étape
+          placée n'a pas de point (la carte montre les étapes, pas les voyages) */}
+      <p className="mt-2 text-xs text-slate-500">Chaque point est une étape placée sur la carte.</p>
     </div>
   );
 }

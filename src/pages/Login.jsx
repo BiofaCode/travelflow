@@ -6,12 +6,16 @@ import AuthVisuel from "../components/AuthVisuel";
 
 export default function Login() {
   const { user } = useAuth();
+  // useState = une variable que React "surveille" : [valeur, fonction pour la changer].
+  // Appeler setEmail(...) change la valeur ET redessine le composant avec la nouvelle.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const navigate = useNavigate();
 
+  // async/await : signInWithPassword part sur Internet (Supabase), "await" attend
+  // la réponse avant de passer à la ligne suivante
   async function handleSubmit(e) {
     e.preventDefault(); // sinon le formulaire recharge la page
     setError("");
@@ -43,6 +47,7 @@ export default function Login() {
             <p className="text-slate-400 text-sm mt-1">Connecte-toi pour retrouver tes voyages.</p>
           </div>
 
+          {/* "condition && <jsx>" : affiche le bloc seulement si error n'est pas vide */}
           {error && (
             <p className="bg-red-500/10 border border-red-500/30 text-red-300 text-sm rounded-2xl px-4 py-3 mb-4">
               {error}
@@ -58,6 +63,8 @@ export default function Login() {
                 required
                 autoComplete="email"
                 placeholder="toi@exemple.ch"
+                // champ "contrôlé" : il affiche la variable email, et chaque
+                // touche tapée met à jour email via setEmail
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="input"

@@ -10,8 +10,10 @@ export default function BudgetBar({ depense, budget, compact = false }) {
   const largeur = Math.min(ratio, 100);
   const depasse = depenseNum > budgetNum;
 
-  // rose par défaut, ambre si on approche, rouge si dépassé
-  let couleur = "bg-rose-500";
+  // vert si tout va bien, ambre si on approche (> 80 %), rouge si dépassé
+  // (avant : rose par défaut, mais rose-500 et red-500 se ressemblent trop,
+  // la barre avait l'air "dépassée" même à 20 %)
+  let couleur = "bg-emerald-500";
   if (depasse) couleur = "bg-red-500";
   else if (ratio > 80) couleur = "bg-amber-500";
 
