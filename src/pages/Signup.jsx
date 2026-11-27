@@ -3,8 +3,10 @@ import { Link, Navigate } from "react-router-dom";
 import { MailCheck } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../hooks/useAuth";
+import { traduireErreur } from "../lib/erreurs";
 import AuthVisuel from "../components/AuthVisuel";
 
+// page /signup : création de compte avec Supabase Auth (même principe que Login.jsx)
 export default function Signup() {
   const { user } = useAuth();
   const [email, setEmail] = useState("");
@@ -18,6 +20,7 @@ export default function Signup() {
     e.preventDefault();
     setError("");
 
+    // vérification faite côté navigateur, avant d'envoyer quoi que ce soit à Supabase
     if (password !== confirmation) {
       setError("Les deux mots de passe ne sont pas identiques.");
       return;
@@ -28,7 +31,7 @@ export default function Signup() {
     setEnvoi(false);
 
     if (error) {
-      setError(error.message);
+      setError(traduireErreur(error.message));
       return;
     }
 
@@ -55,6 +58,7 @@ export default function Signup() {
             </p>
           )}
 
+          {/* compte créé -> message "vérifie ta boîte mail" à la place du formulaire */}
           {success ? (
             <div className="text-center">
               <MailCheck className="mx-auto text-emerald-400" size={36} />

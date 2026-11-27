@@ -7,6 +7,7 @@ import { compteARebours, formatDate } from "../lib/dates";
 // grand bandeau en haut du dashboard : le prochain voyage (ou celui en cours)
 // avec la photo de la destination, pour l'ouvrir en un clic
 export default function ProchainVoyage({ trip }) {
+  // trip arrive en props depuis Dashboard ; 1280 = largeur de photo demandée (grand bandeau)
   const { url, srcSet } = usePhotoDestination(trip.destination, 1280);
 
   return (

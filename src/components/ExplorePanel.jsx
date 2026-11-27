@@ -21,7 +21,11 @@ const BADGES = {
   loisirs: { nom: "Loisirs", icone: Ticket },
 };
 
+// onglet "Explorer" de la page d'un voyage (TripDetail) : les lieux populaires autour
+// de la destination, en cartes avec photo. La recherche des lieux se fait dans le parent
+// (hook useLieux), ce composant ne fait qu'afficher et prévenir le parent (onAjouter, onRecherche...)
 export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvol, motCle = "", onRecherche }) {
+  // texte = ce qu'on tape dans la barre ; filtre = la pilule choisie
   const [texte, setTexte] = useState(motCle);
   const [filtre, setFiltre] = useState("tous");
 
@@ -45,6 +49,8 @@ export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvo
     onRecherche("");
   }
 
+  // on prépare le contenu avant le return avec des if/else classiques
+  // (plus lisible que plusieurs ternaires imbriqués dans le JSX)
   let contenu;
   if (loading) {
     contenu = <Spinner texte="Recherche des lieux..." />;
@@ -92,6 +98,8 @@ export default function ExplorePanel({ lieux, loading, error, onAjouter, onSurvo
               <li
                 key={lieu.id}
                 className="group card overflow-hidden flex flex-col transition hover:border-slate-600"
+                // ?.( ) : on appelle onSurvol seulement si le parent l'a donné (sinon rien ne se passe)
+                // survol d'une carte -> le parent met le lieu en avant sur la carte
                 onMouseEnter={() => onSurvol?.(lieu)}
                 onMouseLeave={() => onSurvol?.(null)}
               >

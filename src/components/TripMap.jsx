@@ -17,6 +17,9 @@ import { formatCHF, formatHeure } from "../lib/format";
 import { trierParHeure } from "../lib/dates";
 import { couleurJour } from "../lib/couleurs";
 
+// grande carte de la page d'un voyage (TripDetail) : les étapes du jour choisi en épingles
+// numérotées reliées par un trait, les autres jours en petits ronds, les suggestions en violet.
+// react-leaflet = Leaflet (la librairie de cartes) sous forme de composants React
 const VIOLET = "#8b5cf6";
 // quand un popup s'ouvre, la carte bouge pour qu'il soit entier : on garde 64 px
 // en haut pour qu'il ne passe pas sous les boutons "Clique sur la carte" / "Recentrer"
@@ -57,18 +60,24 @@ function cadrer(map, points, centre) {
   }
 }
 
+// composant "invisible" (return null) placé DANS MapContainer : c'est la seule façon
+// d'utiliser useMap(), qui donne l'objet carte Leaflet pour la déplacer depuis le code
 function AjusterVue({ points, centre, cle }) {
   const map = useMap();
   // les points changent de référence à chaque render, on les garde dans une ref
   // pour ne recadrer que quand "cle" change
+  // useRef = une boîte qui garde une valeur entre les renders SANS redessiner quand elle change
   const pointsRef = useRef(points);
   const centreRef = useRef(centre);
 
+  // pas de tableau de dépendances : cet effet tourne après CHAQUE render (on met la boîte à jour)
   useEffect(() => {
     pointsRef.current = points;
     centreRef.current = centre;
   });
 
+  // celui-ci seulement quand cle change (autre jour, étape ajoutée...) : sinon la carte
+  // se recadrerait pendant qu'on se balade dessus
   useEffect(() => {
     cadrer(map, pointsRef.current, centreRef.current);
   }, [map, cle]);
@@ -76,6 +85,7 @@ function AjusterVue({ points, centre, cle }) {
   return null;
 }
 
+// useMapEvents : écoute les événements de la carte (ici le clic) et renvoie lat/lon au parent
 function ClicCarte({ onMapClick }) {
   useMapEvents({
     click(e) {
@@ -128,6 +138,7 @@ export default function TripMap({
   // l'objet carte Leaflet, pour le bouton "Recentrer" qui est en dehors de MapContainer
   const [carte, setCarte] = useState(null);
 
+  // seulement les étapes qui ont une position, séparées en "jour choisi" / "autres jours"
   const etapes = steps.filter((s) => s.latitude != null && s.longitude != null);
   const etapesDuJour = etapes.filter((s) => s.jour === jourActif).sort(trierParHeure);
   const autresEtapes = etapes.filter((s) => s.jour !== jourActif);
@@ -149,10 +160,13 @@ export default function TripMap({
   }
 
   const centreInitial = pointsVue[0] ?? centreDestination;
+  // cle qui change quand la vue doit être recadrée (voir AjusterVue)
   const cleVue = `${jourActif}|${pointsVue.length}|${centreDestination?.join(",") ?? ""}`;
 
   return (
     <div className={`relative isolate rounded-3xl overflow-hidden border border-slate-800 shadow-xl shadow-black/20 ${className}`}>
+      {/* MapContainer crée la carte ; tout ce qui est dedans (fond, épingles, traits) s'affiche sur la carte.
+          ref={setCarte} : on récupère l'objet carte pour le bouton Recentrer, placé en dehors */}
       <MapContainer
         ref={setCarte}
         center={centreInitial}
@@ -235,6 +249,7 @@ export default function TripMap({
           </>
         )}
 
+        {/* Marker = une épingle à une position ; le Popup dedans s'ouvre au clic sur l'épingle */}
         {etapesDuJour.map((step, i) => (
           <Marker
             key={step.id}

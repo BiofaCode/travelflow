@@ -9,6 +9,7 @@ const etapes = [
   { n: 1, jour: 1, lieu: "Palais de Pena", detail: "Jour 2 · 10:30", trajet: null },
 ];
 
+// utilisé sur la page d'accueil (Home) pour montrer l'app aux visiteurs pas encore connectés
 export default function AppPreview() {
   return (
     <div
@@ -50,6 +51,7 @@ export default function AppPreview() {
 
       {/* liste des étapes */}
       <div className="mt-3 flex flex-col gap-2">
+        {/* .map = une boucle foreach qui renvoie du JSX ; key aide React à reconnaître chaque ligne */}
         {etapes.map((e) => (
           <div key={e.lieu}>
             <div className="flex items-center gap-3 rounded-xl bg-slate-900 border border-slate-800 p-2.5">
@@ -61,6 +63,7 @@ export default function AppPreview() {
                 <p className="text-xs text-slate-500 truncate">{e.detail}</p>
               </div>
             </div>
+            {/* trajet à null pour la dernière étape d'un jour : && n'affiche rien dans ce cas */}
             {e.trajet && <p className="mt-1 pl-11 text-[11px] text-slate-500">{e.trajet}</p>}
           </div>
         ))}

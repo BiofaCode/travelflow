@@ -16,6 +16,8 @@ function lireTheme() {
 }
 
 export function useTheme() {
+  // useSyncExternalStore : comme un useState, mais pour une valeur qui vit EN DEHORS de React
+  // (ici la classe de <html>). React appelle lireTheme, et abonner pour être prévenu des changements
   const theme = useSyncExternalStore(abonner, lireTheme);
 
   function basculerTheme() {

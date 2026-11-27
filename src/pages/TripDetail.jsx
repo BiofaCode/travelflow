@@ -59,11 +59,15 @@ function etapeVersFormulaire(step) {
 const CLASSE_ITEM_MENU =
   "flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-200 transition hover:bg-slate-800";
 
+// page /trips/:id : le cœur de l'appli. En-tête du voyage, carte, et 3 onglets
+// (Planning, Explorer, Budget). C'est cette page qui garde le state (voyage, formulaire
+// d'étape, jour choisi...) et qui le donne en props aux composants enfants
 export default function TripDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
 
+  // trip = le voyage + ses étapes (trip.steps), null tant que Supabase n'a pas répondu
   const [trip, setTrip] = useState(null);
   const [loading, setLoading] = useState(true);
   const [onglet, setOnglet] = useState("planning");
@@ -84,6 +88,8 @@ export default function TripDetail() {
   // mot-clé de la recherche dans Explorer ("" = lieux populaires)
   const [motCle, setMotCle] = useState("");
 
+  // useRef : une "poignée" vers la vraie balise HTML du formulaire (posée avec ref={formRef} plus bas),
+  // pour pouvoir y faire défiler la page. Changer une ref ne redessine pas le composant
   const formRef = useRef(null);
 
   // hook appelé ici (avant les return) : il ne charge rien tant que l'onglet n'est pas ouvert
@@ -96,6 +102,8 @@ export default function TripDetail() {
   const { lieux: lieuxPopulaires } = useLieux(centreDestination, onglet === "planning");
 
   useEffect(() => {
+    // "*, steps(*)" : le voyage ET toutes ses étapes en une seule requête (jointure)
+    // [id] en bas : on recharge si l'id de l'URL change (ex : après Dupliquer)
     async function fetchTrip() {
       const { data, error } = await supabase
         .from("trips")
@@ -119,9 +127,12 @@ export default function TripDetail() {
   useEffect(() => {
     if (!trip?.destination) return; // rien à géocoder
 
-    geocodeDestination(trip.destination).then((resultat) => {
-      if (resultat) setCentreDestination([resultat.lat, resultat.lon]);
-    });
+    geocodeDestination(trip.destination)
+      .then((resultat) => {
+        if (resultat) setCentreDestination([resultat.lat, resultat.lon]);
+      })
+      // Nominatim injoignable : pas grave, la carte se centrera sur les étapes
+      .catch((err) => console.warn("Géocodage impossible :", err));
   }, [trip?.destination]);
 
   // utilisée après un ajout/suppression de step, pour rafraîchir la liste
@@ -246,6 +257,7 @@ export default function TripDetail() {
       longitude: newStep.longitude !== "" ? Number(newStep.longitude) : null,
     };
 
+    // ternaire : une étape en édition -> update de la ligne, sinon insert d'une nouvelle
     const { error } = idEnEdition
       ? await supabase.from("steps").update(donnees).eq("id", idEnEdition)
       : await supabase.from("steps").insert({ ...donnees, trip_id: id });
@@ -267,7 +279,11 @@ export default function TripDetail() {
   function commencerEdition(step) {
     setStepError("");
     setIdEnEdition(step.id);
-    setNewStep(etapeVersFormulaire(step));
+    const valeurs = etapeVersFormulaire(step);
+    // étape "hors dates" (les dates du voyage ont changé) : son jour n'est plus
+    // dans la liste -> jour vide = le jour affiché, l'étape y sera déplacée
+    if (!jours.includes(valeurs.jour)) valeurs.jour = "";
+    setNewStep(valeurs);
     allerAuFormulaire();
   }
 
@@ -313,6 +329,8 @@ export default function TripDetail() {
     // si on modifiait une étape, on repart sur un nouvel ajout
     const etaitEnEdition = idEnEdition !== null;
     setIdEnEdition(null);
+    // setNewStep(fonction) : React nous donne la valeur actuelle (avant) et on renvoie la nouvelle.
+    // plus sûr que d'utiliser newStep directement quand on enchaîne plusieurs mises à jour
     setNewStep((avant) => ({
       ...(etaitEnEdition ? ETAPE_VIDE : avant),
       titre: lieu.titre,
@@ -330,6 +348,8 @@ export default function TripDetail() {
     if (onglet !== "planning") setOnglet("planning");
   }
 
+  // les return "anticipés" sont APRÈS tous les hooks : React exige qu'ils soient
+  // appelés dans le même ordre à chaque render
   if (loading) return <Spinner />;
 
   if (!trip) {
@@ -343,9 +363,14 @@ export default function TripDetail() {
     );
   }
 
+  // valeurs recalculées à chaque render à partir de trip (pas besoin de les stocker en state)
   const etapesDuJour = trip.steps.filter((s) => s.jour === jourActif).sort(trierParHeure);
   const totalDuJour = etapesDuJour.reduce((somme, s) => somme + (Number(s.cout) || 0), 0);
   const totalDepense = trip.steps.reduce((somme, step) => somme + (Number(step.cout) || 0), 0);
+  // étapes dont le jour n'est plus dans le voyage (ex : on a raccourci les dates
+  // dans "Modifier") : sans ça elles disparaîtraient du planning, mais
+  // compteraient encore dans le budget
+  const etapesHorsDates = trip.steps.filter((s) => !jours.includes(s.jour));
   const nbJours = nombreDeJours(trip.date_debut, trip.date_fin);
   const nbVoyageurs = trip.voyageurs || 1;
   const rebours = compteARebours(trip.date_debut, trip.date_fin);
@@ -537,6 +562,7 @@ export default function TripDetail() {
               role="tablist"
               className="sticky top-16 z-20 -mx-4 mt-6 flex gap-6 border-b border-slate-800 bg-[var(--fond-page)]/90 px-4 backdrop-blur sm:-mx-8 sm:px-8"
             >
+              {/* { id: idOnglet } : on renomme id en idOnglet, pour ne pas cacher le id de l'URL */}
               {ONGLETS.map(({ id: idOnglet, label, icone: Icone }) => {
                 const estActif = onglet === idOnglet;
                 return (
@@ -560,8 +586,32 @@ export default function TripDetail() {
             </div>
 
             <div className="pt-6">
+              {/* un seul onglet affiché à la fois : chaque bloc n'apparaît que si onglet a la bonne valeur */}
               {onglet === "planning" && (
                 <div className="space-y-6">
+                  {etapesHorsDates.length > 0 && (
+                    <section className="card border-amber-500/40 bg-amber-500/5 p-4">
+                      <h2 className="text-sm font-bold text-amber-400">
+                        {etapesHorsDates.length} étape{etapesHorsDates.length > 1 ? "s" : ""} en dehors des dates du voyage
+                      </h2>
+                      <p className="mt-1 mb-4 text-sm text-slate-400">
+                        Les dates ont changé. Modifie-les (crayon) pour les mettre sur un jour du voyage, ou supprime-les.
+                      </p>
+                      <ol>
+                        {etapesHorsDates.map((step) => (
+                          <StepItem
+                            key={step.id}
+                            step={step}
+                            numero="!"
+                            onDelete={handleDeleteStep}
+                            onEdit={commencerEdition}
+                            enEdition={step.id === idEnEdition}
+                          />
+                        ))}
+                      </ol>
+                    </section>
+                  )}
+
                   {/* barre des jours : seule elle scrolle horizontalement */}
                   <nav className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
                     {jours.map((jour, index) => {
@@ -644,6 +694,8 @@ export default function TripDetail() {
                   </section>
 
                   <div ref={formRef} className="scroll-mt-32">
+                    {/* le state du formulaire (newStep) vit ici : StepForm l'affiche et nous renvoie les
+                        changements par onChange. Comme ça la carte et Explorer peuvent aussi le remplir */}
                     <StepForm
                       step={{ ...newStep, jour: newStep.jour || jourActif }}
                       onChange={setNewStep}

@@ -35,9 +35,12 @@ function TuileDestination({ ville, choisie, onClick }) {
   );
 }
 
+// page /trips/new : on choisit destination + dates + voyageurs, on crée le voyage
+// dans Supabase puis on part directement sur sa page
 export default function NewTrip() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // useSearchParams : lit ce qu'il y a après le ? dans l'URL (envoyé par la barre de l'accueil)
   const [searchParams] = useSearchParams();
   const [error, setError] = useState("");
   const [enCours, setEnCours] = useState(false);
@@ -74,6 +77,7 @@ export default function NewTrip() {
         date_fin: fin,
         voyageurs,
         budget_total: 0,
+        // le voyage appartient à l'utilisateur connecté (la RLS de Supabase le vérifie)
         user_id: user.id,
       })
       .select()
@@ -134,6 +138,7 @@ export default function NewTrip() {
       <div className="mt-8">
         <h2 className="text-sm font-bold text-slate-300">Destinations populaires</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {/* une tuile par ville ; key = la ville (unique dans la liste) */}
           {POPULAIRES.map((ville) => (
             <TuileDestination
               key={ville}

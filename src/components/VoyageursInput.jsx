@@ -4,6 +4,8 @@ const MIN = 1;
 const MAX = 20;
 
 // petit compteur - / + pour le nombre de voyageurs
+// composant "contrôlé" : il ne garde pas le nombre lui-même, c'est le parent
+// qui le donne (value) et qui le met à jour (onChange)
 export default function VoyageursInput({ id, value, onChange }) {
   const nombre = Number(value) || MIN;
 

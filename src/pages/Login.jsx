@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../hooks/useAuth";
+import { traduireErreur } from "../lib/erreurs";
 import AuthVisuel from "../components/AuthVisuel";
 
 export default function Login() {
@@ -25,7 +26,7 @@ export default function Login() {
     setEnvoi(false);
 
     if (error) {
-      setError(error.message);
+      setError(traduireErreur(error.message));
       return;
     }
 

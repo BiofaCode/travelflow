@@ -6,6 +6,8 @@ import { usePhotoDestination } from "../hooks/usePhotoDestination";
 import { formatDate, nombreDeJours, aujourdhui } from "../lib/dates";
 import { formatCHF } from "../lib/format";
 
+// petite pastille en haut de la photo : Terminé / En cours / Dans X jours
+// les dates "AAAA-MM-JJ" se comparent directement comme du texte
 function badgeStatut(trip) {
   const today = aujourdhui();
   if (trip.date_fin < today) {
@@ -25,6 +27,7 @@ function badgeStatut(trip) {
 // destination en haut avec le titre dessus, les infos en dessous
 export default function TripCard({ trip }) {
   const steps = trip.steps || [];
+  // reduce = additionne le coût de toutes les étapes (on part de 0)
   const depense = steps.reduce((total, s) => total + (Number(s.cout) || 0), 0);
   const nbJours = nombreDeJours(trip.date_debut, trip.date_fin);
   const nbVoyageurs = trip.voyageurs || 1;
@@ -83,6 +86,7 @@ export default function TripCard({ trip }) {
           </span>
         </div>
 
+        {/* ternaire condition ? A : B = un if/else dans le JSX : la barre si un budget existe, sinon juste le total */}
         {Number(trip.budget_total) > 0 ? (
           <BudgetBar depense={depense} budget={Number(trip.budget_total)} />
         ) : (

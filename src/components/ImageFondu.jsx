@@ -4,6 +4,8 @@ import { useState } from "react";
 // key={src} côté parent : une nouvelle photo = un nouveau composant = repart invisible
 // srcSet (optionnel) : plusieurs tailles, le navigateur choisit selon la largeur de l'écran
 export default function ImageFondu({ src, srcSet, className = "" }) {
+  // useState : variable "surveillée" par React. Quand setChargee(true) est appelé,
+  // le composant se redessine et la classe passe à opacity-100
   const [chargee, setChargee] = useState(false);
   return (
     <img

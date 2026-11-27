@@ -11,6 +11,7 @@ export async function geocodeDestination(destination) {
   return avecCache(`geo:${nom}`, () => chercherCoordonnees(destination), true);
 }
 
+// async/await : fetch prend du temps (réseau), await attend la réponse sans bloquer la page
 async function chercherCoordonnees(destination) {
   const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(destination)}&format=json&limit=1`;
   const response = await fetch(url);

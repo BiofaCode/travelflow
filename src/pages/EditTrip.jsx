@@ -6,7 +6,10 @@ import TripForm from "../components/TripForm";
 import CouvertureVoyage from "../components/CouvertureVoyage";
 import Spinner from "../components/Spinner";
 
+// page /trips/:id/edit : modifier titre, destination, dates, voyageurs et budget d'un voyage.
+// on charge le voyage, on le donne à TripForm, et TripForm nous rend le formulaire rempli
 export default function EditTrip() {
+  // useParams : lit la partie variable de l'URL (:id dans App.jsx), comme $_GET['id'] en PHP
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -14,6 +17,7 @@ export default function EditTrip() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // [id] : l'effet se relance si on passe d'un voyage à un autre (l'id de l'URL change)
   useEffect(() => {
     async function fetchTrip() {
       const { data, error } = await supabase
@@ -83,6 +87,8 @@ export default function EditTrip() {
             </h1>
             <p className="text-sm text-slate-400">Change les infos principales, tes étapes restent intactes.</p>
           </div>
+          {/* on n'affiche le formulaire qu'une fois les valeurs chargées : useState de TripForm
+              ne lit sa valeur de départ qu'une fois, au premier affichage */}
           {valeurs ? (
             <TripForm
               valeursInitiales={valeurs}

@@ -8,6 +8,8 @@ import VoyageursInput from "./VoyageursInput";
 // pour changer les valeurs depuis l'extérieur, le parent change la "key"
 export default function TripSearchBar({ valeursInitiales, onSubmit, texteBouton = "Créer", enCours = false }) {
   const id = useId();
+  // un useState par champ ; la valeur initiale n'est lue qu'au premier affichage
+  // (d'où l'astuce de la key côté parent pour repartir de zéro)
   const [destination, setDestination] = useState(valeursInitiales?.destination || "");
   const [debut, setDebut] = useState(valeursInitiales?.debut || "");
   const [fin, setFin] = useState(valeursInitiales?.fin || "");
@@ -15,6 +17,7 @@ export default function TripSearchBar({ valeursInitiales, onSubmit, texteBouton 
   const [erreur, setErreur] = useState("");
 
   function handleSubmit(e) {
+    // preventDefault : empêche le navigateur de recharger la page (envoi classique d'un <form>)
     e.preventDefault();
 
     if (!destination.trim()) {

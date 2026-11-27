@@ -28,6 +28,8 @@ export default function StepForm({
   );
 
   // même forme que les résultats de Photon pour la liste déroulante
+  // useMemo : on ne refait la conversion que si lieuxPopulaires change,
+  // pas à chaque frappe dans le formulaire
   const populaires = useMemo(
     () =>
       lieuxPopulaires.map((l) => ({
@@ -47,6 +49,8 @@ export default function StepForm({
     onChange({ ...step, titre: lieu.nom, latitude: lieu.lat, longitude: lieu.lon });
   }
 
+  // un seul handleChange pour tous les champs : name="titre", name="cout"...
+  // [e.target.name] = "la clé qui porte le nom du champ" ; ...step recopie le reste
   function handleChange(e) {
     onChange({ ...step, [e.target.name]: e.target.value });
   }
@@ -84,6 +88,7 @@ export default function StepForm({
 
       <div>
         <label htmlFor="step-titre" className="label">Titre</label>
+        {/* destination localisée : champ avec suggestions de lieux autour, sinon un input normal */}
         {centre ? (
           <>
             <DestinationInput

@@ -4,7 +4,9 @@ import { usePhotoDestination } from "../../hooks/usePhotoDestination";
 
 // une photo de destination (Wikipédia) avec son nom en bas
 // sans photo (pas de réseau...) : il reste un fond gris, ça ne casse rien
+// petit composant interne : pas exporté, seulement utilisé 3 fois juste en dessous
 function Photo({ destination, nom, className, largeur = 500 }) {
+  // hook maison (hooks/usePhotoDestination.js) : url reste vide tant que la photo n'est pas trouvée
   const { url } = usePhotoDestination(destination, largeur);
   return (
     <div className={`relative overflow-hidden rounded-3xl bg-slate-800 ${className}`}>

@@ -77,6 +77,8 @@ async function chercherDansWikipedia(langue, lat, lon, motCle) {
   });
 
   const response = await fetch(`https://${langue}.wikipedia.org/w/api.php?${params}`, ENTETES);
+  // ex : 429 "trop de requêtes" -> vraie erreur, plutôt qu'un JSON illisible
+  if (!response.ok) throw new Error("Wikipédia indisponible");
   const data = await response.json();
   const { lieu, exclure } = FILTRES[langue];
 

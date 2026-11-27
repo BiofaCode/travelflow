@@ -124,3 +124,29 @@ Problèmes rencontrés.
   pub). Une seule couleur, un accueil plus simple, des textes directs.
 
 Wiki : Design et thème (étape 5), APIs externes, Problèmes rencontrés
+
+## 12-22.11 - Comprendre le code, tests, mise en ligne
+
+- Révision de tout le projet pour la soutenance : comment l'appli démarre
+  (`index.html` vide → `main.jsx` → `App.jsx` → Routes), composants, props,
+  `children`, `useState`, `useEffect`, Context, RLS. Fiche de révision dans
+  `docs/Fiche-comprendre-le-code.md` et commentaires ajoutés dans le code.
+- Tests à la main + relecture de tout le code : 7 corrections.
+  - Barre de budget toujours « rouge » : depuis le redesign le rose normal et
+    le rouge « dépassé » se ressemblaient → vert / orange / rouge.
+  - Étapes invisibles quand on raccourcit les dates d'un voyage → encadré
+    « étapes en dehors des dates » pour les déplacer ou les supprimer.
+  - Erreurs Supabase traduites en français (`lib/erreurs.js`).
+  - `.catch` qui manquait sur le géocodage, `response.ok` sur Wikipédia,
+    lieux Wikidata sans nom (« Q12345 ») ignorés.
+  - Carte de l'accueil : pas un bug, elle montre les étapes et pas les
+    voyages → petite légende.
+- Appris : un bug peut venir du design et pas de la logique (le calcul du
+  budget était juste) ; une promesse sans `.catch` donne une erreur non gérée ;
+  il faut toujours vérifier `response.ok` avant de lire le JSON.
+- Mise en ligne commencée : domaine `travelflow.ch` acheté chez Hostinger,
+  hébergement prévu sur Vercel. `vercel.json` ajouté : sans lui, recharger
+  `/trips/42` en ligne donne une 404 (une SPA n'a qu'une vraie page,
+  `index.html`).
+
+Wiki : Tests et corrections, Mise en ligne, Planning et tâches

@@ -4,6 +4,7 @@ import Spinner from "./Spinner";
 
 // enveloppe les pages réservées aux utilisateurs connectés :
 // pas connecté -> redirection vers /login
+// children = ce qu'on met entre <RequireAuth> et </RequireAuth> dans App.jsx (la page protégée)
 export default function RequireAuth({ children }) {
   const { user, loading } = useAuth();
 
@@ -11,6 +12,8 @@ export default function RequireAuth({ children }) {
   // connecté -> sans ça on redirigerait vers /login à chaque rechargement de page
   if (loading) return <Spinner />;
 
+  // <Navigate> = redirection (comme header("Location: ...") en PHP)
+  // replace : la page protégée ne reste pas dans l'historique (bouton retour)
   if (!user) return <Navigate to="/login" replace />;
 
   return children;

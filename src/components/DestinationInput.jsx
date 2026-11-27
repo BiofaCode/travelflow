@@ -41,6 +41,7 @@ export default function DestinationInput({
   inputClassName = "input",
   ...reste // id, placeholder, required, autoFocus, name... passés à l'input
 }) {
+  // useId : un id unique généré par React (utile si le champ est plusieurs fois sur la page)
   const listeId = useId();
   // résultat de la dernière recherche, avec le texte cherché (pour savoir s'il est à jour)
   const [resultat, setResultat] = useState({ texte: "", lieux: [], erreur: false });
@@ -49,6 +50,8 @@ export default function DestinationInput({
   // label choisi dans la liste : pas besoin de relancer une recherche dessus
   const [choisi, setChoisi] = useState(null);
 
+  // valeurs calculées à chaque render à partir du state (pas besoin de state en plus) :
+  // on cherche si la liste est ouverte, qu'on a tapé au moins 2 lettres et que ce n'est pas un choix déjà fait
   const texte = (value ?? "").trim();
   const doitChercher = ouvert && texte.length >= 2 && value !== choisi;
   const aJour = resultat.texte === texte;
@@ -56,6 +59,7 @@ export default function DestinationInput({
   const montrerVides = ouvert && texte.length < 2 && suggestionsVides.length > 0;
 
   useEffect(() => {
+    // useEffect : se relance à chaque changement d'une valeur du tableau [doitChercher, aJour, texte, rechercher]
     if (!doitChercher || aJour) return;
 
     // on attend 300 ms sans frappe avant d'appeler l'API
@@ -68,6 +72,8 @@ export default function DestinationInput({
         });
     }, 300);
 
+    // fonction de nettoyage : appelée avant la prochaine relance (nouvelle lettre tapée).
+    // on annule le minuteur et la requête en cours -> seule la dernière recherche compte
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -80,6 +86,7 @@ export default function DestinationInput({
   const listeVisible = montrerVides || (doitChercher && aJour);
   const indexActif = actif < lieux.length ? actif : -1;
 
+  // clic (ou Entrée) sur une suggestion : on prévient le parent et on ferme la liste
   function choisir(lieu) {
     onChange(lieu.label);
     onSelect?.(lieu);
@@ -88,6 +95,7 @@ export default function DestinationInput({
     setActif(-1);
   }
 
+  // flèches haut/bas pour se déplacer dans la liste ; % = revenir au début après le dernier
   function handleKeyDown(e) {
     if (!listeVisible) return;
     if (e.key === "ArrowDown") {
@@ -108,6 +116,7 @@ export default function DestinationInput({
   return (
     <div className={`relative ${className}`}>
       <input
+        // {...reste} : on transmet tous les autres attributs reçus (id, placeholder...) à l'input
         {...reste}
         type="text"
         autoComplete="off"

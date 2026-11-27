@@ -7,6 +7,7 @@ import { nombreDeJours } from "../lib/dates";
 const VIDE = { titre: "", destination: "", date_debut: "", date_fin: "", budget_total: "", voyageurs: 1 };
 
 // petit titre de section avec une icône, pour découper le formulaire
+// children = tout ce qu'on met entre <Section> et </Section> plus bas
 function Section({ icone, titre, children }) {
   const Icone = icone;
   return (
@@ -24,6 +25,8 @@ function Section({ icone, titre, children }) {
 // formulaire pour modifier un voyage (EditTrip)
 // valeursInitiales peut être partiel (ex : juste la destination)
 export default function TripForm({ valeursInitiales, onSubmit, texteBouton = "Enregistrer", erreur }) {
+  // tout le formulaire dans un seul objet ; ...valeursInitiales écrase les valeurs vides
+  // les inputs sont "contrôlés" : value={form.x} + onChange qui met à jour le state
   const [form, setForm] = useState({ ...VIDE, ...valeursInitiales });
   const [enCours, setEnCours] = useState(false);
   const [erreurLocale, setErreurLocale] = useState("");
@@ -47,6 +50,8 @@ export default function TripForm({ valeursInitiales, onSubmit, texteBouton = "En
     }
 
     setEnCours(true);
+    // onSubmit vient du parent (EditTrip) qui enregistre dans Supabase ; on attend la fin
+    // pour réactiver le bouton
     await onSubmit(form);
     setEnCours(false);
   }

@@ -15,7 +15,8 @@ les placer sur une carte et de suivre le budget.
 - lucide-react (icônes)
 - Back-end : Supabase (auth + base PostgreSQL)
 - APIs gratuites sans clé : Nominatim (géocodage), Photon (autocomplétion des
-  destinations), Wikipédia (suggestions de lieux)
+  destinations), Wikipédia et Wikidata (suggestions de lieux)
+- Mise en ligne : Vercel + domaine travelflow.ch
 
 ## Lancer le projet
 
@@ -43,10 +44,18 @@ src/
   pages/        les écrans (Home, Dashboard, TripDetail, Login, Signup, NewTrip, EditTrip)
   context/      AuthContext (qui est connecté)
   hooks/        useAuth, useLieux, useTheme, usePhotoDestination
-  lib/          client Supabase, appels aux APIs (nominatim, photon, wikipedia), cache, distance, couleurs des jours,
+  lib/          client Supabase, appels aux APIs (nominatim, photon, wikipedia, wikidata), cache, erreurs
+                (traduction des messages Supabase), distance, couleurs des jours,
                 dates, format
-docs/            journal de bord (JournalDeBord.md) et captures d'écran
+docs/            journal de bord (JournalDeBord.md), fiche de révision du code
+                 (Fiche-comprendre-le-code.md) et captures d'écran
+vercel.json      mise en ligne : toutes les adresses renvoient index.html
 ```
+
+## En ligne
+
+https://travelflow.ch (hébergé sur Vercel, mis à jour à chaque push sur
+GitHub). Détails dans la page « Mise en ligne » du wiki.
 
 ## Configuration
 
@@ -93,5 +102,7 @@ Reste à faire :
 - [x] Voyage de démo (`supabase/demo-rome.sql`)
 - [x] Design étape 3 : dashboard et accueil avec les vraies photos des destinations
 - [x] Design étape 4 : formulaires (nouveau voyage, modifier, connexion, étape)
-- [ ] Tests / corrections de bugs
+- [x] Relecture du code + tests à la main : 7 corrections (wiki « Tests et corrections »)
+- [ ] Tests restants : mode clair partout, vrai téléphone, Firefox
+- [ ] Mise en ligne sur https://travelflow.ch (Vercel)
 - [ ] Préparation de la démo / soutenance

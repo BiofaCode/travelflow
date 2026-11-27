@@ -6,6 +6,7 @@ import { chercherLoisirs } from "../lib/wikidata";
 // motCle (optionnel) : recherche précise ("musée", "voiture"...) au lieu des lieux populaires
 // sans mot-clé, on ajoute aussi les loisirs de Wikidata (zoos, stades...). Ils
 // arrivent plus tard (serveur lent) : on n'attend pas après eux pour afficher le reste
+// utilisé par TripDetail (onglet Explorer + lieux populaires du formulaire d'étape)
 export function useLieux(centre, actif, motCle = "") {
   const [etat, setEtat] = useState({ cle: "", lieux: [], error: "" });
   const [loisirs, setLoisirs] = useState({ cle: "", lieux: [] });
@@ -21,6 +22,8 @@ export function useLieux(centre, actif, motCle = "") {
     // déjà chargé pour ce centre (et ce mot-clé) -> pas de nouvelle requête
     if (!doitCharger || etat.cle === cle) return;
 
+    // annule : si le composant change de centre (ou disparaît) avant la réponse,
+    // la fonction de nettoyage passe annule à true et on ignore l'ancienne réponse
     let annule = false;
     chercherLieux(lat, lon, mot)
       .then((lieux) => {

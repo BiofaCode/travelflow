@@ -11,6 +11,7 @@ export default function AuthVisuel({ titre, texte, destination }) {
 
   return (
     <div className="relative hidden min-h-[520px] overflow-hidden bg-slate-800 lg:block">
+      {/* && : la photo n'est affichée que si url existe (sinon React n'affiche rien) */}
       {url && <ImageFondu key={url} src={url} />}
       {/* voile sombre en bas pour que le texte reste lisible */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

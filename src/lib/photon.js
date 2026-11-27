@@ -9,6 +9,7 @@ const VILLES = ["city", "town", "village", "municipality"];
 const REGIONS = ["state", "province", "region", "island", "archipelago"];
 
 // en cache : effacer puis retaper "Rom" ne relance pas la requête
+// signal : vient de l'AbortController de DestinationInput, pour annuler la requête si on retape
 export function suggererDestinations(texte, signal) {
   return avecCache(`photon:${texte.toLowerCase()}`, () => chercherDestinations(texte, signal));
 }

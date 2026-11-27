@@ -7,6 +7,8 @@ export default function ThemeToggle({ avecTexte = false }) {
   const { theme, basculerTheme } = useTheme();
   const clair = theme === "light";
   const libelle = clair ? "Passer en mode sombre" : "Passer en mode clair";
+  // on range un composant dans une variable : son nom doit commencer par une majuscule
+  // pour pouvoir l'écrire <Icone /> dans le JSX
   const Icone = clair ? Moon : Sun;
 
   if (avecTexte) {

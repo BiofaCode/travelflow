@@ -16,15 +16,19 @@ function classeLien({ isActive }) {
   }`;
 }
 
+// barre du haut, affichée sur toutes les pages (dans App.jsx)
+// le contenu change selon user : connecté (Mes voyages, Créer, Déconnexion) ou pas (Connexion, Inscription)
 export default function Navbar() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // menu burger ouvert ou fermé (mobile) : true/false, React redessine à chaque changement
   const [menuOuvert, setMenuOuvert] = useState(false);
 
   function fermerMenu() {
     setMenuOuvert(false);
   }
 
+  // async/await : on attend que Supabase ait fini la déconnexion avant de changer de page
   async function handleLogout() {
     setMenuOuvert(false);
     await supabase.auth.signOut();
@@ -40,6 +44,7 @@ export default function Navbar() {
 
         {/* liens au centre (desktop) */}
         <div className="hidden md:flex items-center gap-1">
+          {/* NavLink = Link qui sait s'il est sur la page actuelle (isActive, voir classeLien) ; end = seulement "/" exact */}
           <NavLink to="/" end className={classeLien}>
             {user ? "Mes voyages" : "Accueil"}
           </NavLink>
@@ -53,6 +58,7 @@ export default function Navbar() {
         {/* actions à droite (desktop) */}
         <div className="hidden md:flex items-center gap-2 min-w-0">
           <ThemeToggle />
+          {/* <> ... </> = fragment : regroupe plusieurs éléments sans ajouter de <div> */}
           {user ? (
             <>
               <span className="hidden lg:block text-sm text-slate-500 truncate max-w-[200px]">

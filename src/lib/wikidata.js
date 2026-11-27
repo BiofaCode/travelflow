@@ -73,6 +73,9 @@ async function chercherDansWikidata(lat, lon) {
     const id = `wd-${ligne.lieu.value.split("/").pop()}`;
     // un lieu peut revenir plusieurs fois (2 types, 2 photos...) : on garde le 1er
     if (lieux.some((l) => l.id === id)) continue;
+    // sans nom en français ni en anglais, Wikidata renvoie juste son numéro
+    // ("Q12345") : pas affichable, on saute
+    if (/^Q\d+$/.test(ligne.nom.value)) continue;
 
     const description = ligne.description?.value ?? "";
     const categorie = trouverCategorie(ligne.nom.value, description);

@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
 
+// pied de page affiché sur toutes les pages (placé une seule fois dans App.jsx)
+// <Link> = un <a href> de React Router : change de page sans recharger le site
 export default function Footer() {
   return (
     <footer className="print:hidden border-t border-slate-800 bg-slate-950">

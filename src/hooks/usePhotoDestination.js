@@ -17,6 +17,7 @@ export function usePhotoDestination(destination, largeur = 960) {
 
   useEffect(() => {
     if (!destination) return;
+    // même astuce que useLieux : on ignore une réponse arrivée trop tard (destination changée)
     let annule = false;
     photoDestination(destination)
       .then((url) => {

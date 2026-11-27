@@ -10,6 +10,7 @@ import { formatDistance } from "../lib/distance";
 // trajet : { km, aPied, duree } vers l'étape suivante, ou null
 // couleur : la couleur du jour (la même que l'épingle sur la carte)
 export default function StepItem({ step, numero, onDelete, onEdit, enEdition = false, image = null, trajet = null, couleur = null }) {
+  // != null : vrai si la valeur n'est ni null ni undefined (0 reste une vraie coordonnée)
   const geolocalisee = step.latitude != null && step.longitude != null;
   const heure = formatHeure(step.heure);
 
