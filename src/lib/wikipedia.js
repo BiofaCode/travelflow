@@ -54,8 +54,9 @@ export function trouverCategorie(titre, description) {
 // collage/montage : Rome a un montage de 6 petites photos, moche en grand
 const PAS_UNE_PHOTO = /flag|drapeau|bandeira|bandera|blason|coat.of.arms|wappen|map|carte|locator|location|orthographic|logo|seal|collage|montage/i;
 
-export function estUnePhoto(nom = "") {
-  return /\.jpe?g$/i.test(nom) && !PAS_UNE_PHOTO.test(nom);
+export function estUnePhoto(nom = "", accepterPng = false) {
+  const extension = accepterPng ? /\.(jpe?g|png)$/i : /\.jpe?g$/i;
+  return extension.test(nom) && !PAS_UNE_PHOTO.test(nom);
 }
 
 async function chercherDansWikipedia(langue, lat, lon, motCle) {
@@ -129,8 +130,10 @@ async function imagePrincipale(langue, titre) {
   const data = await response.json();
   const page = Object.values(data.query?.pages ?? {})[0] ?? {};
 
+  // on renvoie le nom du fichier : c'est photoDestination qui décide si c'est une photo
   return {
-    image: estUnePhoto(page.pageimage) ? page.thumbnail?.source ?? null : null,
+    nom: page.pageimage ?? "",
+    url: page.thumbnail?.source ?? null,
     titreAnglais: page.langlinks?.[0]?.["*"] ?? null,
   };
 }
@@ -145,18 +148,23 @@ export function photoEnTaille(url, largeur) {
 }
 
 // "Lisbonne, Portugal" -> photo de Lisbonne (ou null). Gardé dans le localStorage
-// "photo2:" : clé changée quand le filtre a changé (sinon les navigateurs
-// gardaient l'ancienne photo de Rome en cache)
+// "photo3:" : clé changée à chaque fois que le filtre change (sinon les navigateurs
+// gardent l'ancien résultat en cache : la vieille photo de Rome, ou null pour Amsterdam)
+// ordre : jpg fr, jpg en, puis png en dernier recours (pas de drapeau/carte/logo)
 export function photoDestination(destination) {
   const ville = destination.split(",")[0].trim();
   return avecCache(
-    `photo2:${ville.toLowerCase()}`,
+    `photo3:${ville.toLowerCase()}`,
     async () => {
       const fr = await imagePrincipale("fr", ville);
-      if (fr.image || !fr.titreAnglais) return fr.image;
-      // ex : Lisbonne a un drapeau en fr, mais une vraie photo en anglais
-      const en = await imagePrincipale("en", fr.titreAnglais);
-      return en.image;
+      if (estUnePhoto(fr.nom)) return fr.url;                    // 1. jpg français
+      const en = fr.titreAnglais ? await imagePrincipale("en", fr.titreAnglais) : null;
+      if (en && estUnePhoto(en.nom)) return en.url;              // 2. jpg anglais
+      // 3. dernier recours : un png, s'il n'est ni drapeau, ni carte, ni logo
+      // (ex : Amsterdam, drapeau en fr et photo des canaux en .png en anglais)
+      if (estUnePhoto(fr.nom, true)) return fr.url;
+      if (en && estUnePhoto(en.nom, true)) return en.url;
+      return null;                                              // 4. rien trouvé
     },
     true
   );
